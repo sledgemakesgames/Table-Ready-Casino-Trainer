@@ -13,6 +13,16 @@
 <meta property="og:title" content="Glossary — Table Ready">
 <meta property="og:description" content="Every term from Blackjack, Baccarat, Pai Gow Poker, Ultimate Texas Hold'em, and Craps, explained in one line each.">
 <meta property="og:url" content="https://tableready.xyz/learn/glossary/">
+<meta property="og:image" content="https://tableready.xyz/og/learn.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A blackjack walkthrough from the Table Ready learn-to-play guide">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Glossary — Table Ready">
+<meta name="twitter:description" content="Every term from Blackjack, Baccarat, Pai Gow Poker, Ultimate Texas Hold'em, and Craps, explained in one line each.">
+<meta name="twitter:image" content="https://tableready.xyz/og/learn.jpg">
+<meta name="twitter:image:alt" content="A blackjack walkthrough from the Table Ready learn-to-play guide">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400..700&display=swap" rel="stylesheet">
@@ -149,6 +159,29 @@ h1{margin:0;font:700 clamp(50px,8vw,108px)/.98 var(--display);letter-spacing:-.0
   .find kbd{display:none}
 }
 </style>
+<style id="tr-touch">
+a[href^="tel:"]{white-space:nowrap;}
+/* the footer links wrap one whole link at a time, never in the middle of a name */
+footer > div:first-child a{white-space:nowrap;margin:0 7px;}
+/* Touch screens: small links and buttons get a bigger place to land a finger, without moving anything on the page. */
+@media (pointer:coarse){
+  footer a,.fine a,.brand,.xp-change,.nav a{position:relative;}
+  footer a::after,.fine a::after,.brand::after,.xp-change::after{content:"";position:absolute;inset:-5px -4px;}
+  footer > div:first-child{padding-bottom:6px;line-height:2.2;}
+  .themes{gap:4px;}
+  .themes button{width:20px;height:20px;position:relative;}
+  .themes button::after{content:"";position:absolute;inset:-4px -1px;}
+}
+@media (pointer:coarse) and (max-width:340px){ .themes{gap:6px;} .themes button{width:18px;height:18px;} }
+</style>
+<script id="tr-analytics">
+/* Page-view counts through Vercel Web Analytics: no cookies, no personal data, nothing about your hands. It runs only on tableready.xyz (never on a local copy or a preview link) and not when the browser sends Do Not Track. */
+(function(){try{
+  if(!/(^|\.)tableready\.xyz$/.test(location.hostname) || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+  window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };
+  var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+}catch(e){}})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -182,8 +215,8 @@ h1{margin:0;font:700 clamp(50px,8vw,108px)/.98 var(--display);letter-spacing:-.0
   </div>
 </main>
 <footer>
-  <div><a href="/learn/">Learn to play</a> &nbsp;&nbsp; <a href="/learn/glossary/">Glossary</a> &nbsp;&nbsp; <a href="/report/">My Report</a> &nbsp;&nbsp; <a href="/support/">Support the site</a></div>
-  <div>For education only — free practice tables, not real-money gambling.<br>© 2026 SledgeMakesGames. All rights reserved.</div>
+  <div><a href="/learn/">Learn to play</a> <a href="/learn/glossary/">Glossary</a> <a href="/report/">My Report</a> <a href="/support/">Support the site</a></div>
+  <div>For education only — free practice tables, not real-money gambling. Please do not gamble what you cannot afford to lose. Problem gambling help: call or text <a href="tel:+18006973738" style="color:inherit;text-underline-offset:3px;">1-800-MY-RESET</a>.<br>© 2026 SledgeMakesGames. All rights reserved.</div>
 </footer>
 
 <script>

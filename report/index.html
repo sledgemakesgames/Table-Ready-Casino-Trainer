@@ -239,6 +239,29 @@ canvas#fan{width:100%;height:440px;display:block}
 }
 
 </style>
+<style id="tr-touch">
+a[href^="tel:"]{white-space:nowrap;}
+/* the footer links wrap one whole link at a time, never in the middle of a name */
+footer > div:first-child a{white-space:nowrap;margin:0 7px;}
+/* Touch screens: small links and buttons get a bigger place to land a finger, without moving anything on the page. */
+@media (pointer:coarse){
+  footer a,.fine a,.brand,.xp-change,.nav a{position:relative;}
+  footer a::after,.fine a::after,.brand::after,.xp-change::after{content:"";position:absolute;inset:-5px -4px;}
+  footer > div:first-child{padding-bottom:6px;line-height:2.2;}
+  .themes{gap:4px;}
+  .themes button{width:20px;height:20px;position:relative;}
+  .themes button::after{content:"";position:absolute;inset:-4px -1px;}
+}
+@media (pointer:coarse) and (max-width:340px){ .themes{gap:6px;} .themes button{width:18px;height:18px;} }
+</style>
+<script id="tr-analytics">
+/* Page-view counts through Vercel Web Analytics: no cookies, no personal data, nothing about your hands. It runs only on tableready.xyz (never on a local copy or a preview link) and not when the browser sends Do Not Track. */
+(function(){try{
+  if(!/(^|\.)tableready\.xyz$/.test(location.hostname) || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+  window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };
+  var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+}catch(e){}})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -262,8 +285,8 @@ canvas#fan{width:100%;height:440px;display:block}
 <p class="fine" id="support-ask" style="margin-top:12px;">Table Ready is free, with no ads and no accounts. If this report has been useful, you can <a href="/support/" style="color:var(--text);text-underline-offset:3px;">support the site</a>.</p>
 </div></main>
 <footer>
-  <div><a href="/learn/">Learn to play</a> &nbsp;&nbsp; <a href="/learn/glossary/">Glossary</a> &nbsp;&nbsp; <a href="/report/">My Report</a> &nbsp;&nbsp; <a href="/support/">Support the site</a></div>
-  <div>For education only — free practice tables, not real-money gambling.<br>© 2026 SledgeMakesGames. All rights reserved.</div>
+  <div><a href="/learn/">Learn to play</a> <a href="/learn/glossary/">Glossary</a> <a href="/report/">My Report</a> <a href="/support/">Support the site</a></div>
+  <div>For education only — free practice tables, not real-money gambling. Please do not gamble what you cannot afford to lose. Problem gambling help: call or text <a href="tel:+18006973738" style="color:inherit;text-underline-offset:3px;">1-800-MY-RESET</a>.<br>© 2026 SledgeMakesGames. All rights reserved.</div>
 </footer>
 <script>
 var BANKROLL_KEY = 'house_edge_bankroll_v1';
@@ -276,7 +299,7 @@ function renderBankroll(){
     var balance = 1000;
     if(raw){
       var parsed = JSON.parse(raw);
-      if(parsed && typeof parsed.balance === 'number' && !isNaN(parsed.balance)) balance = parsed.balance;
+      if(parsed && typeof parsed.balance === 'number' && isFinite(parsed.balance) && parsed.balance >= 0) balance = Math.min(parsed.balance, 999999999);
     } else {
       localStorage.setItem(BANKROLL_KEY, JSON.stringify({balance:1000, lastUpdated:new Date().toISOString()}));
     }

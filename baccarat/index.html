@@ -76,6 +76,13 @@
 <meta property="og:title" content="Table Ready — Baccarat Trainer">
 <meta property="og:description" content="Play real Baccarat hands and finally understand when and why each side draws a third card. Free, no real money, ever.">
 <meta property="og:url" content="https://tableready.xyz/baccarat/">
+<meta property="og:image" content="https://tableready.xyz/og/baccarat.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Peeling a baccarat card at the Table Ready practice table">
+<meta name="twitter:image" content="https://tableready.xyz/og/baccarat.jpg">
+<meta name="twitter:image:alt" content="Peeling a baccarat card at the Table Ready practice table">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Table Ready — Baccarat Trainer">
 <meta name="twitter:description" content="Play real Baccarat hands and finally understand when and why each side draws a third card. Free, no real money, ever.">
@@ -126,6 +133,8 @@ h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;letter-
 
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;}
 .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;}
+.settings-grid > div{min-width:0;}
+.settings-grid select{max-width:100%;min-width:0;text-overflow:ellipsis;}
 .side-note{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin:0 0 8px;}
 .check-row{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;}
 .term{border-bottom:1px dotted var(--text-muted);cursor:help;position:relative;}
@@ -427,6 +436,10 @@ body.show-on.tray-on .my-hand.passed{border-style:solid;border-color:var(--brass
 .mh-cards .flip-card{width:84px;height:117px;}
 .my-hand.passed .flip-card:not(.flipped) .flip-back{box-shadow:0 0 0 1.5px rgba(240,196,107,0.65),0 4px 12px -4px rgba(0,0,0,0.55);animation:passGlow 2.2s ease-in-out infinite;}
 .flip-card.mc{margin:0;}
+/* all my cards are back in their box: the tray stays (nothing below it moves) and says so */
+.my-hand.empty .mh-cards::before{content:'Your cards are back on the table';font-size:12px;letter-spacing:.2px;color:var(--text-muted);opacity:.75;text-align:center;}
+body.show-on.tray-back .betting-row,body.show-on.tray-back .side-betting-row{animation:rowBack 280ms ease-out both;}
+@keyframes rowBack{0%{opacity:0;}100%{opacity:1;}}
 /* the card in the box while the real one is in your tray */
 body.show-on .flip-card.with-you{border-radius:10px;border:1.5px dashed rgba(255,255,255,0.20);background:rgba(255,255,255,0.03);cursor:pointer;}
 body.show-on .flip-card.with-you .flip-inner{visibility:hidden;}
@@ -1304,6 +1317,26 @@ details.src p{margin:6px 0 0;}
   html .wrap > .back-link .back-dot{width:26px;height:26px;}
 }
 </style>
+<style id="tr-touch">
+footer a,.foot-note a{white-space:nowrap;}
+/* Touch screens: small links and buttons get a bigger place to land a finger, without moving anything on the page. */
+@media (pointer:coarse){
+  :where(header,.topbar,footer,.foot-note) a:not(.back-link){position:relative;}
+  :where(header,.topbar,footer,.foot-note) a:not(.back-link)::after{content:"";position:absolute;inset:-6px -5px;}
+  .back-link{min-height:32px;}
+  #btn-practice{min-height:32px;}
+  #coach-why{min-height:32px;}
+  .pb-switch button{min-height:30px;}
+}
+</style>
+<script id="tr-analytics">
+/* Page-view counts through Vercel Web Analytics: no cookies, no personal data, nothing about your hands. It runs only on tableready.xyz (never on a local copy or a preview link) and not when the browser sends Do Not Track. */
+(function(){try{
+  if(!/(^|\.)tableready\.xyz$/.test(location.hostname) || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+  window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };
+  var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -1562,7 +1595,7 @@ details.src p{margin:6px 0 0;}
 </div>
 
 <p class="foot-note" style="text-align:center;opacity:0.6;">The third-card draw rules follow the standard baccarat tableau used industry-wide. Dragon 7 (40:1) and Panda 8 (25:1) match their standard EZ Baccarat paytables, cross-checked against Wizard of Odds' published figures.</p>
-<footer>For education only — a free practice table, not real-money gambling.<br>© 2026 SledgeMakesGames. All rights reserved. &nbsp;·&nbsp; <a href="/support/" style="color:inherit;text-underline-offset:3px;">Support the site</a></footer>
+<footer>For education only — a free practice table, not real-money gambling. Please do not gamble what you cannot afford to lose. Problem gambling help: call or text <a href="tel:+18006973738" style="color:inherit;text-underline-offset:3px;">1-800-MY-RESET</a>.<br> © 2026 SledgeMakesGames. All rights reserved. &nbsp;·&nbsp; <a href="/support/" style="color:inherit;text-underline-offset:3px;">Support the site</a></footer>
 </div>
 
 <script>
@@ -1964,7 +1997,7 @@ function loadSharedBankroll(){
     var raw=localStorage.getItem(HOUSE_BANKROLL_KEY);
     if(!raw) return null;
     var parsed=JSON.parse(raw);
-    if(typeof parsed.balance==='number'&&!isNaN(parsed.balance)) return parsed.balance;
+    if(typeof parsed.balance==='number'&&isFinite(parsed.balance) && parsed.balance>=0) return Math.min(parsed.balance, 999999999);
     return null;
   }catch(e){ return null; }
 }
@@ -4186,9 +4219,9 @@ var Show = (function(){
   var S = {
     built: false, st: null, layer: null, state: 'away', mood: 'idle', moodT: 0, sayT: 0, upAt: 0,
     queue: [], busy: false, idleWaiters: [], timers: [], flights: [], errors: [], k: 1, gen: 0, seed: 7919,
-    mine: null, passedInit: false, autoRec: null, armPt: null, egg: null, eggEnd: 0, eggLast: '', eggLine: {sus: 0, sad: 0}, eggDwell: 1000, dwellRec: null, dwellEv: null, tray: null, mhEl: null, mhBox: null, mhSide: null, mhTag: null, mhCards: [], mhOn: false, mhTok: 0, idleRec: null, lowerRec: null, enterCbs: [], wasOn: false, lines: {}, peeking: false,
+    mine: null, passedInit: false, autoRec: null, watchRec: null, tbQueued: false, armPt: null, egg: null, eggEnd: 0, eggLast: '', eggLine: {sus: 0, sad: 0}, eggDwell: 1000, dwellRec: null, dwellEv: null, tray: null, mhEl: null, mhBox: null, mhSide: null, mhTag: null, mhCards: [], mhOn: false, mhTok: 0, idleRec: null, lowerRec: null, enterCbs: [], wasOn: false, lines: {}, peeking: false,
     ticks: {}, chipLog: [], kbNav: false, wired: false, pauseOrig: null, pauseSet: 0, streakKey: '', hintShown: false, hintMem: 0,
-    stats: {deals: 0, turns: 0, peels: 0, passes: 0, autos: 0, says: 0, quick: 0, eggs: 0, tosses: 0, ticks: 0, naturals: 0, drops: 0, slashes: 0, undos: 0, rebets: 0, takes: 0}
+    stats: {deals: 0, turns: 0, peels: 0, passes: 0, autos: 0, says: 0, quick: 0, eggs: 0, tosses: 0, ticks: 0, naturals: 0, drops: 0, slashes: 0, undos: 0, rebets: 0, takes: 0, trips: 0}
   };
   var SETTINGS_KEY = 'house_edge_baccarat_show_v1';
 
@@ -4217,6 +4250,8 @@ var Show = (function(){
     return rec;
   }
   function unlater(rec){ if(!rec) return; clearTimeout(rec.id); var i = S.timers.indexOf(rec); if(i >= 0) S.timers.splice(i, 1); }
+  /* the arm goes back to rest only if nothing else is waiting for it (otherwise it would be pulled back toward the shoe in the middle of the next job) */
+  function restIfFree(ms){ later(function(){ if(S.busy || S.queue.length) return; setArmMs(220); restPose(); look((TRDim.w(S.st) || 300) / 2, 90); }, ms || 40); }
   function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
   function otherOf(side){ return side === 'banker' ? 'player' : 'banker'; }
   function pick(list, key){        // the next line from a list, never the one just used
@@ -4671,6 +4706,7 @@ var Show = (function(){
       else if(G.phase === 'third' && S.mine && side === S.mine){ passHand(false); }
       hintSync();
       later(maybeAuto, 60);
+      if(!S.watchRec) autoWatch();
     }catch(e){ err('placed', e); }
   }
   function passHand(first){
@@ -4714,16 +4750,25 @@ var Show = (function(){
   function trayOpen(side){
     S.mhOn = true; S.mhTok++;
     S.mhSide.textContent = cap(side); S.mhTag.textContent = G.squeezeHow === 'flip' ? 'Yours to flip' : 'Yours to peel';
-    S.mhEl.classList.remove('passed'); D.body.classList.add('tray-on'); placeNote();
+    S.mhEl.classList.remove('passed', 'empty'); D.body.classList.add('tray-on'); placeNote();
   }
   /* everything back where it was, at once */
   function trayClear(){
-    S.mhOn = false; S.mhTok++;
+    var was = D.body.classList.contains('tray-on');
+    S.mhOn = false; S.mhTok++; S.tbQueued = false;
     S.mhCards.forEach(function(m){ if(m._real) m._real._mirror = null; if(m.parentNode) m.parentNode.removeChild(m); });
     S.mhCards = [];
     [].forEach.call(D.querySelectorAll('.flip-card.with-you'), function(c){ c.classList.remove('with-you'); c._mirror = null; });
-    if(S.mhEl) S.mhEl.classList.remove('passed');
+    if(S.mhEl) S.mhEl.classList.remove('passed', 'empty');
     D.body.classList.remove('tray-on'); placeNote();
+    if(was){ D.body.classList.add('tray-back'); setTimeout(function(){ try{ D.body.classList.remove('tray-back'); }catch(e){} }, 300); }     // the bet spots come back with a fade, not a pop
+  }
+  /* every card of mine is back in its box: the tray stays where it is (so nothing below it moves between the two passes) but has nothing in it */
+  function trayEmpty(){
+    S.mhCards.forEach(function(m){ if(m._real && m._real._mirror === m) m._real._mirror = null; if(m.parentNode) m.parentNode.removeChild(m); });
+    S.mhCards = [];
+    if(S.mhEl){ S.mhEl.classList.remove('passed'); S.mhEl.classList.add('empty'); }
+    ['banker', 'player'].forEach(function(sd){ var bx = $(sd + '-box'); if(bx) bx.classList.remove('passed', 'pass-nudge'); });
   }
   /* a card in the air from where it lies to where it lands, with a little toss in the middle */
   function arc(a, b, card, faceUp, dur, sg, onLand){
@@ -4764,7 +4809,7 @@ var Show = (function(){
     }
     sayIt(line, 2100);
     if(!fx()){ finishAll(); return; }
-    var t = stageXY(host), tray = stageXY(S.mhBox), D1 = first ? 300 : 200, DUR = first ? 560 : 500, GAP = 120;
+    var t = stageXY(host), tray = stageXY(S.mhBox), D1 = first ? 250 : 130, DUR = first ? 540 : 480, GAP = 90;
     held(false); setArmMs(150); armTo(t.x, t.y - 6); look(t.x, t.y); sfxSwish();
     later(function(){ setArmMs(220); armTo(tray.x, tray.y); look(tray.x, tray.y); sfxSlide(); }, D1 - 70);
     cards.forEach(function(el, i){
@@ -4817,7 +4862,7 @@ var Show = (function(){
       S.mine = on() ? pickMine() : null; S.passedInit = false;
       clearNat();
       trayClear();
-      unlater(S.autoRec); S.autoRec = null;
+      unlater(S.autoRec); S.autoRec = null; unlater(S.watchRec); S.watchRec = null;
       ['banker', 'player'].forEach(function(s){ var bx = $(s + '-box'); if(bx) bx.classList.remove('passed', 'pass-nudge', 'pushing'); });
       hintSync();
     }catch(e){ err('handStart', e); }
@@ -4837,40 +4882,49 @@ var Show = (function(){
       try{ takeBack(el); }catch(e){ err('takeBack', e); }
     }
   }
-  /* a card of mine has been turned in the tray: after a beat to look at it, the dealer takes it back up to its place in the Player / Banker box.
-     When the last one is home the tray folds away, and the dealer goes on to turn the other hand (that job is queued behind this one). */
+  /* cards of mine have been turned in the tray: after a beat to look at them, the dealer takes the turned ones back up to their places in the Player / Banker box,
+     all in one go (so two cards cost one trip, not two). He lets go of them while they are still in the air and gets on with the other hand.
+     The tray stays where it is, empty, until the hand is over, so nothing moves while the other cards are turned. */
   function takeBack(el){
     var m = el && el._mirror;
     if(!m || m._ret || !m.isConnected || !S.mhOn) return;
-    m._ret = true;
-    var tok = S.mhTok, side = el._bc && el._bc.side;
-    function settle(){                                  // the card is home: its copy in the tray goes, the real one shows
-      if(m.parentNode) m.parentNode.removeChild(m);
-      var i = S.mhCards.indexOf(m); if(i >= 0) S.mhCards.splice(i, 1);
-      if(el._mirror === m) el._mirror = null;
-      el.classList.remove('with-you'); el.classList.add('landed'); setTimeout(function(){ try{ el.classList.remove('landed'); }catch(e){} }, 240);
-      if(!S.mhCards.length && S.mhOn && tok === S.mhTok){
-        trayClear();
-        var bx = side && $(side + '-box'); if(bx) bx.classList.remove('passed', 'pass-nudge');
-      }
+    if(S.tbQueued) return;                              // a trip is already waiting its turn: it will carry this card too
+    S.tbQueued = true;
+    var tok = S.mhTok;
+    function ready(){ return S.mhCards.filter(function(c){ return c._real && c.isConnected && !c._ret && c.classList.contains('flipped'); }); }
+    function home(c){                                   // this card is home: its copy in the tray goes, the real one shows
+      var r = c._real;
+      c.style.visibility = 'hidden'; c._home = true; if(r && r._mirror === c) r._mirror = null;
+      if(r){ r.classList.remove('with-you'); r.classList.add('landed'); setTimeout(function(){ try{ r.classList.remove('landed'); }catch(e){} }, 240); }
+      if(tok === S.mhTok && S.mhOn && S.mhCards.every(function(x){ return x._home; })) trayEmpty();
+      later(maybeAuto, 40); checkIdle();
     }
     enqueue({name: 'takeback', max: 2600, run: function(done){
-      function end(){ done(); later(maybeAuto, 60); checkIdle(); }
-      if(!el.isConnected || !m.isConnected){ settle(); end(); return; }
-      if(!fx()){ settle(); S.stats.takes++; end(); return; }
-      var sl = stageXY(m), dst = stageXY(el), first = S.mhCards.indexOf(m) <= 0;
-      setArmMs(130); armTo(sl.x, sl.y); look(sl.x, sl.y);
-      later(function(){                                 // a beat to look at the card, then up it goes
-        if(!el.isConnected || !m.isConnected){ settle(); end(); return; }
-        var a = rectInLayer(m), b = rectInLayer(el);
-        m.style.visibility = 'hidden';
-        sfxSwish(); setArmMs(360); armTo(dst.x, dst.y - 4); look(dst.x, dst.y);
-        arc(a, b, el._bc.card, true, 420, first ? -1 : 1, function(){
-          sfxLand(); S.stats.takes++; settle();
-          later(function(){ setArmMs(220); restPose(); look((TRDim.w(S.st) || 300) / 2, 90); }, 40);
-          end();
+      S.tbQueued = false;
+      var freed = false;
+      function end(){ if(freed) return; freed = true; done(); later(maybeAuto, 60); checkIdle(); }
+      var first = tok === S.mhTok ? ready() : [];
+      if(!first.length){ end(); return; }
+      if(!fx()){ first.forEach(function(c){ c._ret = true; S.stats.takes++; home(c); }); end(); return; }
+      var sl = stageXY(first[0]);
+      setArmMs(120); armTo(sl.x, sl.y); look(sl.x, sl.y);
+      later(function(){                                 // a beat to look at the cards, then up they go
+        var ms = tok === S.mhTok ? ready() : [];
+        if(!ms.length){ end(); return; }
+        var dst = stageXY(ms[0]._real); S.stats.trips++;
+        sfxSwish(); setArmMs(330); armTo(dst.x, dst.y - 4); look(dst.x, dst.y);
+        ms.forEach(function(c, i){
+          c._ret = true;
+          later(function(){
+            var r = c._real;
+            if(!r || !r.isConnected || !c.isConnected){ S.stats.takes++; home(c); return; }
+            var a = rectInLayer(c), b = rectInLayer(r);
+            c.style.visibility = 'hidden';
+            arc(a, b, r._bc.card, true, 400, i ? 1 : -1, function(){ sfxLand(); S.stats.takes++; home(c); });
+          }, i * 80);
         });
-      }, 360);
+        later(function(){ end(); restIfFree(30); }, 170 + (ms.length - 1) * 80);
+      }, 290);
     }});
   }
   /* the dealer picks the card up, turns it over where you can see it, and sets it back */
@@ -4921,8 +4975,7 @@ var Show = (function(){
           sfxLand();
           S.stats.turns++;
           try{ commit(el); }catch(e){ err('commit', e); }
-          later(function(){ setArmMs(220); restPose(); look((TRDim.w(S.st) || 300) / 2, 90); }, 40);
-          end(); checkIdle();
+          end(); restIfFree(40); checkIdle();
         }
         a.onfinish = land;
         f.lt = later(land, D0 + 600);
@@ -4930,19 +4983,31 @@ var Show = (function(){
     }});
     return true;
   }
-  /* the cards on the other side: once your hand is turned, the dealer turns his */
+  /* the cards on the other side: once your hand is turned, the dealer turns his (all of them, one after the other, without waiting to be asked again) */
   function maybeAuto(){
     try{
-      if(!on() || !S.built || !G.autoTurn || !S.mine || S.autoRec) return;
+      if(!on() || !S.built || !G.autoTurn || !S.mine) return;
+      if(S.autoRec){ if(now() - S.autoAt < 1500) return; unlater(S.autoRec); S.autoRec = null; }      // (a wait that has gone missing does not hold him up for ever)
       if(G.phase !== 'initial' && G.phase !== 'third') return;
       if(W.Peel && Peel.isOpen()) return;
       var mine = [].slice.call($(S.mine + '-cards').children), other = [].slice.call($(otherOf(S.mine) + '-cards').children);
       if(G.phase === 'initial' && mine.length < 2) return;
       if(!mine.length || !mine.every(isUp)) return;
-      var next = other.filter(function(e){ return !isUp(e) && !e._busy && !e.classList.contains('pending'); })[0];
-      if(!next) return;
-      S.autoRec = later(function(){ S.autoRec = null; if(on() && !isUp(next)){ S.stats.autos++; turnCard(next); } }, 260);
+      var todo = other.filter(function(e){ return !isUp(e) && !e._busy && !e.classList.contains('pending'); });
+      if(!todo.length) return;
+      S.autoAt = now();
+      S.autoRec = later(function(){
+        S.autoRec = null;
+        if(!on()) return;
+        todo.forEach(function(e){ if(!isUp(e) && !e._busy){ S.stats.autos++; turnCard(e); } });
+      }, 150);
     }catch(e){ err('auto', e); }
+  }
+  /* a safety net under the chain of timers above: while a hand is being played, now and then check that nothing is left waiting */
+  function autoWatch(){
+    unlater(S.watchRec); S.watchRec = null;
+    if(!on() || !S.built || (G.phase !== 'initial' && G.phase !== 'third')) return;
+    S.watchRec = later(function(){ S.watchRec = null; if(idleNow()) maybeAuto(); autoWatch(); }, 700);
   }
 
   /* a tap on a face-down card (called from the card itself) */
@@ -5066,7 +5131,7 @@ var Show = (function(){
     S.gen++; S.queue = []; S.busy = false; S.idleWaiters = [];
     S.timers.slice().forEach(function(r){ if(!r.essential) unlater(r); });
     S.flights.slice().forEach(function(f){ dropFlight(f); if(f.el){ f.el.style.visibility = ''; f.el.classList.remove('pending'); } });
-    S.autoRec = null; S.mine = null; if(S.egg) eggStop(true); if(S.tip) tipStop(true); dwellStop(); trayClear(); clearNat(); finishTicks();
+    S.autoRec = null; S.watchRec = null; S.mine = null; if(S.egg) eggStop(true); if(S.tip) tipStop(true); dwellStop(); trayClear(); clearNat(); finishTicks();
     [].forEach.call(D.querySelectorAll('.flip-card'), function(c){ c.style.visibility = ''; c.classList.remove('pending'); c._busy = false; });
     [].forEach.call(D.querySelectorAll('.hand-box.passed, .hand-box.pushing'), function(c){ c.classList.remove('passed', 'pushing'); });
     [].forEach.call(D.querySelectorAll('.push-wake'), function(w){ if(w.parentNode) w.parentNode.removeChild(w); });
@@ -5275,6 +5340,26 @@ var Show = (function(){
   function hintCount(){ try{ return parseInt(W.localStorage.getItem(HINT_KEY), 10) || 0; }catch(e){ return S.hintMem || 0; } }
   function hintSet(n){ S.hintMem = n; try{ W.localStorage.setItem(HINT_KEY, String(n)); }catch(e){} }
   function hintDone(){ if(hintCount() < HINT_MAX) hintSet(HINT_MAX); }
+  /* On a roomy window the page ends inside the screen, so a hint pinned to the bottom edge would sit on the footer: lift it clear. */
+  function liftHint(h){
+    /* Keep the pill clear of the footer lines. It works from the CSS position and the box height (not the live rect,
+       which moves with the fade-in), and climbs again if clearing one line lands it on the next. */
+    try{
+      h.style.bottom = '';
+      var vh = W.innerHeight, base = parseFloat(W.getComputedStyle(h).bottom) || 0, hh = h.offsetHeight, bottom = base;
+      var feet = D.querySelectorAll('footer, .foot-note[style*="opacity"]');
+      for(var n = 0; n < 6; n++){
+        var top = vh - bottom - hh, bot = vh - bottom, up = 0;
+        Array.prototype.forEach.call(feet, function(f){
+          var q = f.getBoundingClientRect();
+          if(q.height > 0 && q.top < vh && q.bottom > 0 && bot > q.top && top < q.bottom) up = Math.max(up, bot - q.top + 8);
+        });
+        if(up <= 0) break;
+        bottom = Math.round(bottom + up);
+      }
+      if(bottom !== base) h.style.bottom = bottom + 'px';
+    }catch(e){}
+  }
   function skipHint(){
     var h = $('skip-hint'), res = tblOn() && G.phase === 'done' && typeof W.skipResult === 'function';
     if(!res){ S.hintShown = false; if(h && h.parentNode) h.parentNode.removeChild(h); return; }
@@ -5283,7 +5368,7 @@ var Show = (function(){
     h = D.createElement('div'); h.id = 'skip-hint'; h.setAttribute('aria-hidden', 'true');
     var touch = false; try{ touch = !!(W.matchMedia && W.matchMedia('(pointer:coarse)').matches); }catch(e){}
     h.textContent = touch ? 'Tap the table to move on' : 'Tap the table to move on, or press Space to play the same bets again';
-    D.body.appendChild(h);
+    D.body.appendChild(h); liftHint(h); var lift = W.setInterval(function(){ if(!h.parentNode){ W.clearInterval(lift); return; } liftHint(h); }, 400);
   }
   /* Quick pace also shortens the wait after a result (and goes back when it is not Quick) */
   function pauseSync(){
@@ -6693,7 +6778,7 @@ window.TRPractice = (function(){
     var r = shown(sp.bc) ? rect(sp.ring) : null;
     if(r && r.width > 0) return {x: r.left + r.width / 2, y: r.top + r.height / 2};
     r = rect(sp.amt); if(r && r.width > 0) return {x: r.left + r.width / 2, y: r.top + r.height / 2};
-    r = rect(sp.el); return r ? {x: r.left + r.width / 2, y: r.top + r.height / 2} : {x: 200, y: 300};
+    r = rect(sp.el); return (r && r.width > 0) ? {x: r.left + r.width / 2, y: r.top + r.height / 2} : null;   // null: the bet is put away right now (the betting row is hidden while the hand is out)
   }
   function floatText(x, y, text, cls){
     if(GAME === 'uth') return;                                          // (each bet there already wears a tag with what it did)
@@ -6704,7 +6789,17 @@ window.TRPractice = (function(){
   }
   /* what one bet's money does; returns when it is done */
   function paySpot(sp, bet, net, at, quiet){
-    function say(text, cls, dx){ if(!quiet) later(function(){ var rp = anchorOf(sp); floatText(rp.x + (dx || 0), rp.y - 30, text, cls); }, at + 40); }
+    function say(text, cls, dx){
+      if(quiet) return;
+      var tries = 0;
+      function place(){
+        var rp = anchorOf(sp);
+        if(!rp && tries++ < 30){ later(place, 120); return; }          // the bet is not on screen yet: wait for it to come back (a few seconds at most) instead of floating from the corner
+        if(!rp) rp = {x: window.innerWidth / 2, y: window.innerHeight * 0.55};
+        floatText(rp.x + (dx || 0), rp.y - 30, text, cls);
+      }
+      later(place, at + 40);
+    }
     if(net < 0){                                                         // lost: the dealer takes it
       later(function(){ sp.bc.classList.add('pay-hide'); sfxClack(); }, at);
       say('−' + money(bet), 'lose');
@@ -7180,6 +7275,11 @@ window.TRPractice = (function(){
   W.TRFit = { solve: function(){ solve(); }, value: function(){ return cur; }, solves: function(){ return calls; } };
 })();
 
+</script>
+<script id="tr-fresh">
+/* A page the browser brings back from its back/forward cache is the page as you left it, with the balance you left it with: if you played
+   another table in between, its next save would put the old balance back. Load it fresh instead, the way any other visit does. */
+window.addEventListener('pageshow', function(e){ if(e && e.persisted){ window.TR_STALE = true; try{ window.location.reload(); }catch(err){} } });
 </script>
 </body>
 </html>

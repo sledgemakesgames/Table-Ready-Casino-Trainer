@@ -77,6 +77,13 @@
 <meta property="og:title" content="Table Ready — Pai Gow Poker Trainer">
 <meta property="og:description" content="Play real Pai Gow Poker hands — split seven cards into a high hand and a low hand, beat both of the dealer's hands. Free, no real money, ever.">
 <meta property="og:url" content="https://tableready.xyz/pai-gow/">
+<meta property="og:image" content="https://tableready.xyz/og/pai-gow.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Splitting seven cards into a High and a Low hand at the Table Ready Pai Gow table">
+<meta name="twitter:image" content="https://tableready.xyz/og/pai-gow.jpg">
+<meta name="twitter:image:alt" content="Splitting seven cards into a High and a Low hand at the Table Ready Pai Gow table">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Table Ready — Pai Gow Poker Trainer">
 <meta name="twitter:description" content="Play real Pai Gow Poker hands — split seven cards into a high hand and a low hand, beat both of the dealer's hands. Free, no real money, ever.">
@@ -1129,6 +1136,26 @@ details.src p{margin:6px 0 0;}
   html .wrap > .back-link .back-dot{width:26px;height:26px;}
 }
 </style>
+<style id="tr-touch">
+footer a,.foot-note a{white-space:nowrap;}
+/* Touch screens: small links and buttons get a bigger place to land a finger, without moving anything on the page. */
+@media (pointer:coarse){
+  :where(header,.topbar,footer,.foot-note) a:not(.back-link){position:relative;}
+  :where(header,.topbar,footer,.foot-note) a:not(.back-link)::after{content:"";position:absolute;inset:-6px -5px;}
+  .back-link{min-height:32px;}
+  #btn-practice{min-height:32px;}
+  #coach-why{min-height:32px;}
+  .pb-switch button{min-height:30px;}
+}
+</style>
+<script id="tr-analytics">
+/* Page-view counts through Vercel Web Analytics: no cookies, no personal data, nothing about your hands. It runs only on tableready.xyz (never on a local copy or a preview link) and not when the browser sends Do Not Track. */
+(function(){try{
+  if(!/(^|\.)tableready\.xyz$/.test(location.hostname) || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+  window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };
+  var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+}catch(e){}})();
+</script>
 </head>
 <body>
 <a class="skip-link" href="#table">Skip to the table</a>
@@ -1323,7 +1350,7 @@ details.src p{margin:6px 0 0;}
 </main>
 
 <footer style="text-align:center;">
-  <p class="foot-note" style="opacity:0.6;">For education only — a free practice table, not real-money gambling.</p>
+  <p class="foot-note" style="opacity:0.6;">For education only — a free practice table, not real-money gambling. Please do not gamble what you cannot afford to lose.</p>
   <p class="foot-note" style="opacity:0.6;">© 2026 SledgeMakesGames. All rights reserved. &nbsp;·&nbsp; <a href="/support/" style="color:inherit;text-underline-offset:3px;">Support the site</a></p>
 </footer>
 
@@ -2043,7 +2070,7 @@ function loadSharedBankroll(){
     var raw = localStorage.getItem(HOUSE_BANKROLL_KEY);
     if(!raw) return null;
     var parsed = JSON.parse(raw);
-    if(typeof parsed.balance==='number' && !isNaN(parsed.balance)) return parsed.balance;
+    if(typeof parsed.balance==='number' && isFinite(parsed.balance) && parsed.balance>=0) return Math.min(parsed.balance, 999999999);
     return null;
   }catch(e){ return null; }
 }
@@ -4382,6 +4409,26 @@ var Show = (function(){
   var HINT_KEY = 'pg_skiphint', HINT_MAX = 4;
   function hintCount(){ try{ return parseInt(W.localStorage.getItem(HINT_KEY), 10) || 0; }catch(e){ return S.hintMem || 0; } }
   function hintSet(n){ S.hintMem = n; try{ W.localStorage.setItem(HINT_KEY, String(n)); }catch(e){} }
+  /* On a roomy window the page ends inside the screen, so a hint pinned to the bottom edge would sit on the footer: lift it clear. */
+  function liftHint(h){
+    /* Keep the pill clear of the footer lines. It works from the CSS position and the box height (not the live rect,
+       which moves with the fade-in), and climbs again if clearing one line lands it on the next. */
+    try{
+      h.style.bottom = '';
+      var vh = W.innerHeight, base = parseFloat(W.getComputedStyle(h).bottom) || 0, hh = h.offsetHeight, bottom = base;
+      var feet = D.querySelectorAll('footer, .foot-note[style*="opacity"]');
+      for(var n = 0; n < 6; n++){
+        var top = vh - bottom - hh, bot = vh - bottom, up = 0;
+        Array.prototype.forEach.call(feet, function(f){
+          var q = f.getBoundingClientRect();
+          if(q.height > 0 && q.top < vh && q.bottom > 0 && bot > q.top && top < q.bottom) up = Math.max(up, bot - q.top + 8);
+        });
+        if(up <= 0) break;
+        bottom = Math.round(bottom + up);
+      }
+      if(bottom !== base) h.style.bottom = bottom + 'px';
+    }catch(e){}
+  }
   function skipHint(){
     var h = $('skip-hint'), want = on() && S.built && (G.phase === 'dealing' || G.phase === 'dealer-revealing');
     if(!want){ if(h && h.parentNode) h.parentNode.removeChild(h); if(G.phase === 'betting') S.hintShown = false; return; }
@@ -4390,7 +4437,7 @@ var Show = (function(){
     h = D.createElement('div'); h.id = 'skip-hint'; h.setAttribute('aria-hidden', 'true');
     var touch = false; try{ touch = !!(W.matchMedia && W.matchMedia('(pointer:coarse)').matches); }catch(e){}
     h.textContent = touch ? 'Tap the table to skip ahead' : 'Tap the table or press Space to skip ahead';
-    D.body.appendChild(h);
+    D.body.appendChild(h); liftHint(h); var lift = W.setInterval(function(){ if(!h.parentNode){ W.clearInterval(lift); return; } liftHint(h); }, 400);
   }
   function notice(text){ if(on() && S.built){ setState('up'); sayIt(text, 3000, true); } }
 
@@ -5842,7 +5889,7 @@ window.TRPractice = (function(){
     var r = shown(sp.bc) ? rect(sp.ring) : null;
     if(r && r.width > 0) return {x: r.left + r.width / 2, y: r.top + r.height / 2};
     r = rect(sp.amt); if(r && r.width > 0) return {x: r.left + r.width / 2, y: r.top + r.height / 2};
-    r = rect(sp.el); return r ? {x: r.left + r.width / 2, y: r.top + r.height / 2} : {x: 200, y: 300};
+    r = rect(sp.el); return (r && r.width > 0) ? {x: r.left + r.width / 2, y: r.top + r.height / 2} : null;   // null: the bet is put away right now (the betting row is hidden while the hand is out)
   }
   function floatText(x, y, text, cls){
     if(GAME === 'uth') return;                                          // (each bet there already wears a tag with what it did)
@@ -5853,7 +5900,17 @@ window.TRPractice = (function(){
   }
   /* what one bet's money does; returns when it is done */
   function paySpot(sp, bet, net, at, quiet){
-    function say(text, cls, dx){ if(!quiet) later(function(){ var rp = anchorOf(sp); floatText(rp.x + (dx || 0), rp.y - 30, text, cls); }, at + 40); }
+    function say(text, cls, dx){
+      if(quiet) return;
+      var tries = 0;
+      function place(){
+        var rp = anchorOf(sp);
+        if(!rp && tries++ < 30){ later(place, 120); return; }          // the bet is not on screen yet: wait for it to come back (a few seconds at most) instead of floating from the corner
+        if(!rp) rp = {x: window.innerWidth / 2, y: window.innerHeight * 0.55};
+        floatText(rp.x + (dx || 0), rp.y - 30, text, cls);
+      }
+      later(place, at + 40);
+    }
     if(net < 0){                                                         // lost: the dealer takes it
       later(function(){ sp.bc.classList.add('pay-hide'); sfxClack(); }, at);
       say('−' + money(bet), 'lose');
@@ -6329,6 +6386,11 @@ window.TRPractice = (function(){
   W.TRFit = { solve: function(){ solve(); }, value: function(){ return cur; }, solves: function(){ return calls; } };
 })();
 
+</script>
+<script id="tr-fresh">
+/* A page the browser brings back from its back/forward cache is the page as you left it, with the balance you left it with: if you played
+   another table in between, its next save would put the old balance back. Load it fresh instead, the way any other visit does. */
+window.addEventListener('pageshow', function(e){ if(e && e.persisted){ window.TR_STALE = true; try{ window.location.reload(); }catch(err){} } });
 </script>
 </body>
 </html>

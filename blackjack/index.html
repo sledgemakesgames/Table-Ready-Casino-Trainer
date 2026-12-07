@@ -76,6 +76,13 @@
 <meta property="og:title" content="Table Ready — Blackjack Trainer">
 <meta property="og:description" content="Play real blackjack hands and get graded against correct basic strategy in real time — free, no real money, ever.">
 <meta property="og:url" content="https://tableready.xyz/blackjack/">
+<meta property="og:image" content="https://tableready.xyz/og/blackjack.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A blackjack hand on the Table Ready practice table, graded against basic strategy">
+<meta name="twitter:image" content="https://tableready.xyz/og/blackjack.jpg">
+<meta name="twitter:image:alt" content="A blackjack hand on the Table Ready practice table, graded against basic strategy">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Table Ready — Blackjack Trainer">
 <meta name="twitter:description" content="Play real blackjack hands and get graded against correct basic strategy in real time — free, no real money, ever.">
@@ -390,6 +397,35 @@ body.phase-betting .ds-shoe:not(:hover) .shoe-card{animation:dsShoeHint 3.2s eas
 .card.back.peeking{transform-origin:50% 100%;transform:perspective(320px) rotateX(-38deg);box-shadow:0 10px 18px -8px rgba(0,0,0,0.65);transition:transform 220ms cubic-bezier(.3,1.2,.5,1);}
 .card.flipin{animation:holeFlip 340ms cubic-bezier(.3,1.1,.5,1);}
 @keyframes holeFlip{0%{transform:perspective(500px) rotateY(88deg) scale(1.04);}100%{transform:none;}}
+/* face-down double: '?' for the total, then the card is turned over (see revealDoubles) */
+.big-total.unknown{color:var(--text-muted);}
+.card.ddturn{animation:ddTurn 420ms cubic-bezier(.3,1.1,.5,1);}
+@keyframes ddTurn{0%{transform:rotate(var(--r,0deg)) perspective(500px) rotateY(88deg);}100%{transform:rotate(var(--r,0deg));}}
+.dd-over{position:fixed;inset:0;z-index:95;cursor:pointer;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+.dd-dim{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 46%,rgba(10,11,15,.6) 0%,rgba(3,4,7,.92) 100%);}
+.dd-wash{position:absolute;inset:0;opacity:0;pointer-events:none;}
+.dd-glow{position:absolute;opacity:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(240,196,107,.55) 0%,rgba(240,196,107,.2) 36%,rgba(240,196,107,0) 66%);}
+.dd-shadow{position:absolute;opacity:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.62) 0%,rgba(0,0,0,0) 70%);}
+.dd-card{position:absolute;left:0;top:0;pointer-events:none;}
+.dd-sc{position:absolute;inset:0;transform-origin:50% 50%;}
+.dd-pop{position:absolute;inset:0;perspective:900px;transform-origin:50% 50%;}
+.dd-in{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50%;}
+.dd-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:9px;}
+.dd-front{transform:rotateY(180deg);}
+.dd-clip{position:absolute;inset:0;overflow:hidden;border-radius:9px;}
+.dd-face .card{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:1 !important;transform:none !important;transition:none !important;animation:none !important;}
+.dd-face .card.back{border:0;background:var(--back-img) center/100% 100% no-repeat;box-shadow:0 8px 22px -8px rgba(0,0,0,.7);}
+.dd-sheen{position:absolute;top:-10%;bottom:-10%;left:-60%;width:220%;pointer-events:none;transform:translateX(-130%);background:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 60%);}
+.dd-cap{position:absolute;text-align:center;pointer-events:none;opacity:0;font-family:'Space Grotesk',sans-serif;color:var(--text);}
+.dd-cap1{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--text-muted);font-weight:700;margin-bottom:8px;}
+.dd-cap2{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.5px;text-shadow:0 2px 14px rgba(0,0,0,.65);}
+.dd-cap2.bust{color:var(--coral);}
+.dd-cap2.nat{color:var(--brass-bright);}
+.dd-q{display:inline-block;color:var(--brass-bright);animation:ddQ 560ms ease-in-out infinite;}
+@keyframes ddQ{0%,100%{transform:scale(1);opacity:.65;}50%{transform:scale(1.28);opacity:1;}}
+.dd-cap3{margin-top:12px;font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--text-muted);opacity:0;}
+@media (max-width:640px){ .dd-cap2{font-size:34px;} }
+@media (prefers-reduced-motion: reduce){ .card.ddturn{animation:none;} .dd-q{animation:none;} }
 
 /* hand signals */
 body[data-sig="on"] #hands-row .hand-box.active{cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
@@ -1560,6 +1596,26 @@ details.src p{margin:6px 0 0;}
   html .wrap > .back-link .back-dot{width:26px;height:26px;}
 }
 </style>
+<style id="tr-touch">
+footer a,.foot-note a{white-space:nowrap;}
+/* Touch screens: small links and buttons get a bigger place to land a finger, without moving anything on the page. */
+@media (pointer:coarse){
+  :where(header,.topbar,footer,.foot-note) a:not(.back-link){position:relative;}
+  :where(header,.topbar,footer,.foot-note) a:not(.back-link)::after{content:"";position:absolute;inset:-6px -5px;}
+  .back-link{min-height:32px;}
+  #btn-practice{min-height:32px;}
+  #coach-why{min-height:32px;}
+  .pb-switch button{min-height:30px;}
+}
+</style>
+<script id="tr-analytics">
+/* Page-view counts through Vercel Web Analytics: no cookies, no personal data, nothing about your hands. It runs only on tableready.xyz (never on a local copy or a preview link) and not when the browser sends Do Not Track. */
+(function(){try{
+  if(!/(^|\.)tableready\.xyz$/.test(location.hostname) || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+  window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };
+  var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -1680,6 +1736,7 @@ details.src p{margin:6px 0 0;}
       <div class="check-row"><input type="checkbox" id="set-multiplayer" checked><label for="set-multiplayer">Play with bot players (up to 6 seats)</label></div>
       <div class="check-row" style="margin-top:6px;"><input type="checkbox" id="set-tablereactions" checked><label for="set-tablereactions">Table reactions — jokes on hot/cold streaks</label></div>
       <div class="check-row" style="margin-top:6px;"><input type="checkbox" id="set-tooltips" checked><label for="set-tooltips">Term tooltips — hover jargon for a quick definition</label></div>
+      <div class="check-row" style="margin-top:6px;"><input type="checkbox" id="set-dbldown"><label for="set-dbldown">Face-down double — the card stays down until the dealer finishes, then turns over</label></div>
     </div>
     <div>
       <p class="side-note" style="margin:0 0 8px;color:var(--text);font-weight:600;">Table show</p>
@@ -1693,7 +1750,7 @@ details.src p{margin:6px 0 0;}
     </div>
   </div>
   <p class="side-note">Multiplayer: bots always play textbook basic strategy (no splitting, surrender, or insurance) and never wager — they're there purely to fill seats and consume the shoe realistically. When enabled, choosing a fresh shoe first asks how many bots to seat and where you'd like to sit before the cut-card prompt.</p>
-  <p class="side-note">Double Down Madness: you start with just one card, can hit or double repeatedly in any order (doubling doesn't end your turn), no splitting — but if your first card is an ace, you get exactly one more card no matter what. Dealer busting on exactly 22 pushes your bets instead of paying them. Free Bet Blackjack: doubles on hard 9/10/11 and splits (except tens) cost nothing extra — in exchange, any dealer bust on exactly 22 pushes your remaining hands instead of paying them. Side bet paytables are common versions — casinos vary.</p>
+  <p class="side-note">Double Down Madness: you start with just one card, can hit or double repeatedly in any order (doubling doesn't end your turn), no splitting — but if your first card is an ace, you get exactly one more card no matter what. Dealer busting on exactly 22 pushes your bets instead of paying them. Free Bet Blackjack: doubles on hard 9/10/11 and splits (except tens) cost nothing extra — in exchange, any dealer bust on exactly 22 pushes your remaining hands instead of paying them. Face-down double: your double card is dealt face down and uncounted, the dealer plays out his hand, and only then is it turned over (it does not apply in Double Down Madness). Side bet paytables are common versions — casinos vary.</p>
 </div>
 
 <div class="layout-grid">
@@ -1866,7 +1923,7 @@ details.src p{margin:6px 0 0;}
 </div>
 </div>
 
-<p class="foot-note" style="text-align:center;opacity:0.6;margin-top:8px;">For education only — a free practice table, not real-money gambling.</p>
+<p class="foot-note" style="text-align:center;opacity:0.6;margin-top:8px;">For education only — a free practice table, not real-money gambling. Please do not gamble what you cannot afford to lose.</p>
 <p class="foot-note" style="text-align:center;opacity:0.6;margin-top:4px;">© 2026 SledgeMakesGames. All rights reserved to the extent permitted by applicable law. &nbsp;·&nbsp; <a href="/support/" style="color:inherit;text-underline-offset:3px;">Support the site</a></p>
 
 </div>
@@ -1998,7 +2055,7 @@ var G={
   bankroll:1000, phase:'betting',
   dealer:{cards:[]}, hands:[], activeIdx:0,
   history:[], sbAmounts:{}, holeRevealed:false, locked:false, feedbackLog:[], lastClass:null, activeTab:'hard',
-  tableShow:true, tableSignals:true, tableLimits:true, minBet:5, maxBet:500, chatter:'chatty', quickDeal:false,
+  tableShow:true, tableSignals:true, tableLimits:true, minBet:5, maxBet:500, chatter:'chatty', quickDeal:false, dblDown:false,
   openBet:null, openTC:null   // this round's opening bet and the true count when it was dealt (feeds the bet advice)
 };
 
@@ -2342,6 +2399,7 @@ function buildOddsPool(){
   var counts={2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0,10:0,11:0};
   G.shoe.forEach(function(c){ counts[c.v]++; });
   if(!G.holeRevealed && G.dealer.cards[1]){ counts[G.dealer.cards[1].v]++; }
+  G.hands.forEach(function(h){ if(h.dblHidden && h.cards[h.dblIdx]){ counts[h.cards[h.dblIdx].v]++; } });   // a face-down double is as unseen as the hole card
   var total=0;
   ODDS_VALUES.forEach(function(v){ total+=counts[v]; });
   return {counts:counts, total:total};
@@ -2554,6 +2612,7 @@ function readSettings(){
   G.maxBet=parseInt(document.getElementById('set-maxbet').value,10)||0;
   G.chatter=document.getElementById('set-chatter').value;
   G.quickDeal=document.getElementById('set-quickdeal').checked;
+  G.dblDown=document.getElementById('set-dbldown').checked;
   try{ if(typeof Show!=='undefined' && Show.sync) Show.sync(); }catch(e){}
   document.body.classList.toggle('tooltips-off', !G.tooltipsEnabled);
   document.getElementById('sb-pp-amt-wrap').style.display=G.sidebets.pp?'flex':'none';
@@ -2565,7 +2624,7 @@ function readSettings(){
   renderCountBar();
 }
 
-['set-decks','set-payout','set-variant','set-hitsoft17','sb-pp','sb-tp','sb-tl','sb-bb','set-showcount','set-showseen','set-turbo','set-insurance','set-surrender','set-splitanytens','set-showodds','set-drills','set-sound','set-showdeviations','set-multiplayer','set-tablereactions','set-tooltips','set-tableshow','set-tablesignals','set-tablelimits','set-minbet','set-maxbet','set-chatter','set-quickdeal'].forEach(function(id){
+['set-decks','set-payout','set-variant','set-hitsoft17','sb-pp','sb-tp','sb-tl','sb-bb','set-showcount','set-showseen','set-turbo','set-insurance','set-surrender','set-splitanytens','set-showodds','set-drills','set-sound','set-showdeviations','set-multiplayer','set-tablereactions','set-tooltips','set-tableshow','set-tablesignals','set-tablelimits','set-minbet','set-maxbet','set-chatter','set-quickdeal','set-dbldown'].forEach(function(id){
   document.getElementById(id).addEventListener('change', function(){
     readSettings();
     if(id==='set-decks'){ buildShoe(); }
@@ -2605,7 +2664,7 @@ function loadSharedBankroll(){
     var raw=localStorage.getItem(HOUSE_BANKROLL_KEY);
     if(!raw) return null;
     var parsed=JSON.parse(raw);
-    if(typeof parsed.balance==='number' && !isNaN(parsed.balance)) return parsed.balance;
+    if(typeof parsed.balance==='number' && isFinite(parsed.balance) && parsed.balance>=0) return Math.min(parsed.balance, 999999999);
     return null;
   }catch(e){ return null; }
 }
@@ -2673,7 +2732,7 @@ function saveSession(){
         insuranceEnabled:G.insuranceEnabled, showOdds:G.showOdds, surrenderEnabled:G.surrenderEnabled, splitAnyTens:G.splitAnyTens,
         drillsMode:G.drillsMode, soundOn:G.soundOn, showDeviations:G.showDeviations, multiplayerEnabled:G.multiplayerEnabled, tableReactionsEnabled:G.tableReactionsEnabled, tooltipsEnabled:G.tooltipsEnabled, numHands:G.numHands,
         tableShow:G.tableShow, tableSignals:G.tableSignals,
-        tableLimits:G.tableLimits, minBet:G.minBet, maxBet:G.maxBet, chatter:G.chatter, quickDeal:G.quickDeal
+        tableLimits:G.tableLimits, minBet:G.minBet, maxBet:G.maxBet, chatter:G.chatter, quickDeal:G.quickDeal, dblDown:G.dblDown
       }
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -2733,6 +2792,7 @@ function applyLoadedSession(){
     document.getElementById('set-maxbet').value = (parseInt(s.maxBet,10)>=1) ? parseInt(s.maxBet,10) : 500;
     document.getElementById('set-chatter').value = (s.chatter==='quiet' || s.chatter==='off') ? s.chatter : 'chatty';
     document.getElementById('set-quickdeal').checked = s.quickDeal===true;
+    document.getElementById('set-dbldown').checked = s.dblDown===true;
     G.numHands = (s.numHands===2) ? 2 : 1;
   }
   readSettings();
@@ -3675,13 +3735,16 @@ function doAction(action){
       h.freeDoubleBonus = h.bet;
     }
     G.locked=true;
-    h.cards.push(draw());
+    var faceDown = !!(G.dblDown && G.variant!=='ddm');       // "Face-down double": the card goes down unseen and uncounted until the dealer has finished
+    h.cards.push(faceDown ? draw(false) : draw());
     h.dblIdx=h.cards.length-1;
+    if(faceDown) h.dblHidden=true;
     try{ if(window.Show && Show.onDouble) Show.onDouble(h); }catch(e){}
     renderAll(); sfxCard();
     afterLand(function(){
       var t2=handTotal(h.cards);
-      if(t2.total>21){ h.status='bust'; }
+      if(h.dblHidden){ h.status='stand'; }                    // nobody knows what it is yet: no bust, no 21
+      else if(t2.total>21){ h.status='bust'; }
       else if(G.variant==='ddm' && h.cards.length===2 && t2.total===21){ h.status='blackjack'; }
       else if(G.variant==='ddm' && h.aceLimited){ h.status='stand'; }
       else if(G.variant==='ddm'){ h.status='active'; }
@@ -3722,6 +3785,228 @@ function anyLiveHandAtTable(){
   return userAlive || botsAlive;
 }
 
+/* ============ FACE-DOWN DOUBLE ============
+   With "Face-down double" on, the card you double on goes down unseen (and uncounted) and stays that way until the dealer has finished.
+   Then it is turned over, hand by hand: the card comes up off the felt to the middle of the table, the room goes quiet, and it turns.
+   Tap, Space or Enter skips it. With no animation available (turbo, reduced motion) the cards just turn over. */
+function hiddenDoubles(){ return G.hands.filter(function(h){ return h.dblHidden && h.cards[h.dblIdx]; }); }
+function doubleCardEl(h){
+  var hr=document.getElementById('hands-row'), box=hr && hr.children[G.hands.indexOf(h)];
+  var row=box && box.children[1] && box.children[1].children[0];
+  return (row && row.children[h.dblIdx]) || null;
+}
+function turnFaceUp(el, card){                       // the card on the table is changed where it lies, so it is not replaced (and does not fade in again)
+  if(!el || !card) return;
+  el.classList.remove('back','peeking','flipin');
+  el.classList.toggle('red', card.color==='red');
+  el.removeAttribute('aria-hidden');
+  el.dataset.cardKey = card.r+card.suit;
+  el.innerHTML = cardIdxHTML(card)+pipsHTML(card);
+}
+function settleDouble(h){                            // it is now known: it counts, and it may have busted the hand
+  var c=h.cards[h.dblIdx];
+  h.dblHidden=false;
+  if(c){ G.runningCount+=hiLo(c.r); G.seenTally[c.r]++; }
+  if(handTotal(h.cards).total>21) h.status='bust';
+}
+function prefersReducedMotion(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
+
+function revealDoubles(done){
+  var list=hiddenDoubles(), finished=false;
+  function fin(){ if(finished) return; finished=true; try{ done(); }catch(e){} }
+  if(!list.length){ fin(); return; }
+  var D=document, reduced=prefersReducedMotion();
+  if(G.turbo || reduced || typeof D.body.animate!=='function'){
+    list.forEach(function(h){
+      var el=doubleCardEl(h), c=h.cards[h.dblIdx];
+      settleDouble(h);
+      if(el){ turnFaceUp(el, c); if(!G.turbo && !reduced){ void el.offsetWidth; el.classList.add('ddturn'); } }
+    });
+    renderAll();
+    setTimeout(fin, G.turbo ? 0 : (reduced ? 300 : 650));
+    return;
+  }
+
+  var p = G.quickDeal ? 0.72 : 1;                    // Quick deal shortens the beats
+  var skipped=false, anims=[], waits=[], dog=null;
+  var ov=D.createElement('div'); ov.className='dd-over'; ov.setAttribute('aria-hidden','true');
+  ov.innerHTML='<div class="dd-dim"></div><div class="dd-wash"></div><div class="dd-glow"></div><div class="dd-shadow"></div>'+
+    '<div class="dd-card"><div class="dd-sc"><div class="dd-pop"><div class="dd-in"><div class="dd-face dd-back"></div><div class="dd-face dd-front"><div class="dd-clip"><i class="dd-sheen"></i></div></div></div></div></div></div>'+
+    '<div class="dd-cap"><div class="dd-cap1"></div><div class="dd-cap2"></div><div class="dd-cap3">Tap to skip</div></div>';
+  function q(c){ return ov.querySelector('.'+c); }
+  var dim=q('dd-dim'), wash=q('dd-wash'), glow=q('dd-glow'), shadow=q('dd-shadow'), box=q('dd-card'), sc=q('dd-sc'), pop=q('dd-pop'), inn=q('dd-in'),
+      backF=q('dd-back'), clip=q('dd-clip'), sheen=q('dd-sheen'), cap=q('dd-cap'), cap1=q('dd-cap1'), cap2=q('dd-cap2'), cap3=q('dd-cap3');
+
+  function skip(){
+    if(skipped) return; skipped=true;
+    anims.slice().forEach(function(a){ try{ a.finish(); }catch(e){} });
+    waits.splice(0).forEach(function(w){ clearTimeout(w.t); w.r(); });
+  }
+  function wait(ms){ return new Promise(function(r){ if(skipped){ r(); return; } var w={r:r}; w.t=setTimeout(function(){ var i=waits.indexOf(w); if(i>=0) waits.splice(i,1); r(); }, ms); waits.push(w); }); }
+  function A(el, kf, o){
+    return new Promise(function(r){
+      var a; try{ a=el.animate(kf, o); }catch(e){ r(); return; }
+      anims.push(a); a.onfinish=r; a.oncancel=r;
+      if(skipped){ try{ a.finish(); }catch(e){} }
+    });
+  }
+  function snd(name, o){ if(skipped) return; try{ TRSound.play(name, o); }catch(e){} }
+  function ms(v){ return Math.max(1, Math.round(v*p)); }
+  var onKey=function(e){
+    if(e.key===' ' || e.key==='Enter' || e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); skip(); }
+  };
+  ov.addEventListener('click', skip);
+  D.addEventListener('keydown', onKey, true);
+  D.body.appendChild(ov);
+
+  function oneHand(h, k, n){
+    var el=doubleCardEl(h), card=h.cards[h.dblIdx];
+    if(!el || !card){ settleDouble(h); return Promise.resolve(); }
+    anims.splice(0).forEach(function(a){ a.onfinish=a.oncancel=null; try{ a.cancel(); }catch(e){} });
+    dim.style.opacity = k===0 ? '0' : '1';            // (a cancelled animation takes its fill with it: the room stays dark from one hand to the next)
+    wash.style.opacity='0';
+    var last=(k===n-1);
+    var ow=el.offsetWidth||88, oh=el.offsetHeight||124;
+    var sr=el.getBoundingClientRect(), sx=sr.left+sr.width/2, sy=sr.top+sr.height/2;
+    var r0=el.classList.contains('dbl') ? 90 : 0;
+    var vw=window.innerWidth, vh=window.innerHeight, capH=104;
+    var felt=D.querySelector('.table-felt'), fr=felt && felt.getBoundingClientRect();
+    var S=Math.max(1.3, Math.min(2.5, vw*0.7/ow, (vh*0.86-capH-24)/oh));
+    var tx=(fr && fr.width>200) ? fr.left+fr.width/2 : vw/2;
+    tx=Math.max(ow*S/2+10, Math.min(vw-ow*S/2-10, tx));
+    var top=Math.max(10, (vh-(oh*S+22+capH))/2), ty=top+oh*S/2, capTop=top+oh*S+22;
+    function tr(x,y){ return 'translate('+(x-ow/2).toFixed(1)+'px,'+(y-oh/2).toFixed(1)+'px)'; }
+    dim.style.background='radial-gradient(circle at '+tx.toFixed(0)+'px '+(ty).toFixed(0)+'px,rgba(8,9,13,.72) 0,rgba(4,5,8,.88) 38%,rgba(2,3,5,.95) 100%)';   // a little light where the card is
+
+    // set the stage
+    box.style.width=ow+'px'; box.style.height=oh+'px';
+    box.style.visibility=''; box.style.transform=tr(sx,sy); sc.style.transform='scale(1) rotate('+r0+'deg)';
+    inn.style.transform='none'; pop.style.transform='none';
+    backF.innerHTML=''; var cb=cardEl(card,true); cb.classList.add('show'); backF.appendChild(cb);
+    var old=clip.querySelector('.card'); if(old) clip.removeChild(old);
+    var cf=cardEl(card,false); cf.classList.add('show'); clip.insertBefore(cf, sheen);
+    var gw=Math.round(ow*S*2.6);
+    glow.style.cssText='left:'+tx.toFixed(1)+'px;top:'+ty.toFixed(1)+'px;width:'+gw+'px;height:'+gw+'px;margin:'+(-gw/2)+'px 0 0 '+(-gw/2)+'px;opacity:0;visibility:visible';
+    var shw=Math.round(ow*S*0.95), shh=Math.max(18, Math.round(oh*S*0.1));
+    shadow.style.cssText='left:'+(tx-shw/2).toFixed(1)+'px;top:'+(ty+oh*S/2-shh*0.3).toFixed(1)+'px;width:'+shw+'px;height:'+shh+'px;opacity:0;visibility:visible';
+    var capW=Math.min(440, vw-32);
+    cap.style.top=capTop.toFixed(1)+'px'; cap.style.width=capW+'px'; cap.style.left=Math.max(16, Math.min(vw-capW-16, tx-capW/2)).toFixed(1)+'px'; cap.style.opacity='0';
+    var pre=handTotal(h.cards.filter(function(c,i){ return i!==h.dblIdx; }));
+    var tag=(G.roundSpots===2 && G.hands.length>1) ? handNameFrom(G.hands, G.hands.indexOf(h), G.roundSpots)+' · ' : (n>1 ? 'Hand '+(G.hands.indexOf(h)+1)+' · ' : '');
+    cap1.textContent=tag+'Double down · bet '+h.bet;
+    cap2.className='dd-cap2'; cap2.innerHTML=(pre.soft?'soft ':'')+pre.total+' + <span class="dd-q">?</span>';
+    cap3.style.opacity='0';
+    el.style.visibility='hidden';                    // the card on the table waits; this one stands in for it
+
+    var eLift='cubic-bezier(.22,.8,.24,1)', dLift=ms(k===0 ? 680 : 600);
+    snd('slide');
+    var lift=Promise.all([
+      A(box, [{transform:tr(sx,sy)},{transform:tr(tx,ty)}], {duration:dLift, easing:eLift, fill:'forwards'}),
+      A(sc, [{transform:'scale(1) rotate('+r0+'deg)'},{transform:'scale('+S+') rotate(0deg)'}], {duration:dLift, easing:eLift, fill:'forwards'}),
+      k===0 ? A(dim, [{opacity:0},{opacity:1}], {duration:ms(420), easing:'ease-out', fill:'forwards'}) : Promise.resolve(),
+      A(shadow, [{opacity:0, transform:'scaleX(.35)'},{opacity:1, transform:'scaleX(1)'}], {duration:dLift, easing:'ease-out', fill:'forwards'}),
+      A(glow, [{opacity:0, transform:'scale(.55)'},{opacity:.3, transform:'scale(.9)'}], {duration:dLift, easing:'ease-out', fill:'forwards'}),
+      A(cap, [{opacity:0, transform:'translateY(12px)'},{opacity:1, transform:'translateY(0)'}], {duration:ms(420), delay:ms(300), easing:'ease-out', fill:'both'}),
+      A(cap3, [{opacity:0},{opacity:.6}], {duration:ms(500), delay:ms(1100), fill:'both'})
+    ]);
+
+    function beat(v){                                // one heartbeat: the glow swells, the card shivers
+      snd('thud', {v:v});
+      return Promise.all([
+        A(glow, [{opacity:.3, transform:'scale(.92)'},{opacity:.95, transform:'scale(1.1)', offset:.3},{opacity:.38, transform:'scale(.97)'}], {duration:ms(470), easing:'ease-out', fill:'forwards'}),
+        A(pop, [{transform:'scale(1)'},{transform:'scale(1.04)', offset:.28},{transform:'scale(1)'}], {duration:ms(470), easing:'ease-out', fill:'forwards'})
+      ]);
+    }
+    function tease(){                                // the corner lifts, as if he were about to look, and it goes back down
+      return A(inn, [{transform:'rotateX(0deg) rotateY(0deg)'},{transform:'rotateX(-22deg) rotateY(-9deg)'}], {duration:ms(300), easing:'cubic-bezier(.2,.9,.3,1)', fill:'forwards'})
+        .then(function(){ return wait(130*p); })
+        .then(function(){ return A(inn, [{transform:'rotateX(-22deg) rotateY(-9deg)'},{transform:'rotateX(0deg) rotateY(0deg)'}], {duration:ms(260), easing:'ease-in-out', fill:'forwards'}); });
+    }
+    function flip(){
+      var d=ms(840);
+      snd('swish', {v:.7});
+      wait(d*0.5).then(function(){ snd('flip'); });
+      return Promise.all([
+        A(inn, [{transform:'rotateX(0deg) rotateY(0deg)', easing:'cubic-bezier(.45,0,.9,.55)'},{transform:'rotateX(0deg) rotateY(90deg)', offset:.5, easing:'cubic-bezier(.1,.45,.25,1)'},{transform:'rotateX(0deg) rotateY(180deg)'}], {duration:d, fill:'forwards'}),
+        A(pop, [{transform:'scale(1) translateY(0)'},{transform:'scale(1.1) translateY(-16px)', offset:.5},{transform:'scale(1) translateY(0)'}], {duration:d, easing:'ease-in-out', fill:'forwards'}),
+        A(shadow, [{transform:'scaleX(1)'},{transform:'scaleX(.5)', offset:.5},{transform:'scaleX(1)'}], {duration:d, fill:'forwards'}),
+        A(sheen, [{transform:'translateX(-130%)'},{transform:'translateX(130%)'}], {duration:Math.round(d*0.6), delay:Math.round(d*0.42), easing:'ease-in-out', fill:'both'})
+      ]);
+    }
+
+    return lift
+      .then(function(){ return beat(0.9); })
+      .then(function(){ return Promise.all([beat(0.62), wait(150*p).then(tease)]); })
+      .then(flip)
+      .then(function(){
+        // it is known now
+        settleDouble(h); turnFaceUp(el, card);
+        var t=handTotal(h.cards), bust=t.total>21, nat=t.total===21;
+        cap1.textContent=tag+'Double down · '+card.r+card.suit;
+        cap2.className='dd-cap2'+(bust?' bust':(nat?' nat':'')); cap2.textContent = bust ? 'Bust · '+t.total : String(t.total);
+        var res=[A(cap2, [{transform:'scale(1.35)', opacity:.2},{transform:'scale(1)', opacity:1}], {duration:ms(360), easing:'cubic-bezier(.3,1.4,.5,1)', fill:'both'})];
+        if(bust){
+          snd('lose'); try{ if(navigator.vibrate && !skipped) navigator.vibrate(40); }catch(e){}
+          wash.style.background='radial-gradient(ellipse at 50% 50%,rgba(225,93,69,0) 28%,rgba(225,93,69,.5) 100%)';
+          res.push(A(wash, [{opacity:0},{opacity:1, offset:.18},{opacity:.55, offset:.6},{opacity:0}], {duration:ms(1100), fill:'forwards'}));
+          res.push(A(pop, [{transform:'translateX(0) rotate(0deg)'},{transform:'translateX(-11px) rotate(-1.6deg)', offset:.14},{transform:'translateX(10px) rotate(1.4deg)', offset:.3},{transform:'translateX(-7px) rotate(-1deg)', offset:.46},{transform:'translateX(5px) rotate(.7deg)', offset:.62},{transform:'translateX(-2px)', offset:.8},{transform:'translateX(0) rotate(0deg)'}], {duration:ms(520), fill:'forwards'}));
+          res.push(A(glow, [{opacity:.4},{opacity:0}], {duration:ms(500), fill:'forwards'}));
+        } else if(nat){
+          snd('chime');
+          wash.style.background='radial-gradient(ellipse at 50% 50%,rgba(240,196,107,0) 30%,rgba(240,196,107,.34) 100%)';
+          res.push(A(wash, [{opacity:0},{opacity:1, offset:.2},{opacity:0}], {duration:ms(1000), fill:'forwards'}));
+          res.push(A(glow, [{opacity:.4, transform:'scale(.95)'},{opacity:1, transform:'scale(1.28)', offset:.32},{opacity:.6, transform:'scale(1.06)'}], {duration:ms(950), easing:'ease-out', fill:'forwards'}));
+          res.push(A(pop, [{transform:'scale(1)'},{transform:'scale(1.07)', offset:.3},{transform:'scale(1)'}], {duration:ms(600), easing:'ease-out', fill:'forwards'}));
+        } else {
+          snd('land');
+          res.push(A(glow, [{opacity:.38},{opacity:.75, offset:.3},{opacity:.3}], {duration:ms(700), fill:'forwards'}));
+          res.push(A(pop, [{transform:'scale(1)'},{transform:'scale(1.035)', offset:.3},{transform:'scale(1)'}], {duration:ms(420), easing:'ease-out', fill:'forwards'}));
+        }
+        return Promise.all(res.concat([wait((bust||nat ? 1500 : 1150)*p)]));
+      })
+      .then(function(){
+        // and back down, on its side, where it was
+        var sr2=el.getBoundingClientRect(), x2=sr2.left+sr2.width/2, y2=sr2.top+sr2.height/2;
+        var eBack='cubic-bezier(.5,0,.2,1)', dBack=ms(560);
+        snd('slide', {v:.8});
+        var back=[
+          A(box, [{transform:tr(tx,ty)},{transform:tr(x2,y2)}], {duration:dBack, easing:eBack, fill:'forwards'}),
+          A(sc, [{transform:'scale('+S+') rotate(0deg)'},{transform:'scale(1) rotate('+r0+'deg)'}], {duration:dBack, easing:eBack, fill:'forwards'}),
+          A(cap, [{opacity:1},{opacity:0}], {duration:ms(260), fill:'forwards'}),
+          A(glow, [{opacity:.5},{opacity:0}], {duration:dBack, fill:'forwards'}),
+          A(shadow, [{opacity:1},{opacity:0}], {duration:dBack, fill:'forwards'})
+        ];
+        if(last) back.push(A(dim, [{opacity:1},{opacity:0}], {duration:ms(520), delay:ms(100), fill:'forwards'}));
+        return Promise.all(back).then(function(){
+          el.style.visibility='';
+          box.style.visibility='hidden'; glow.style.visibility='hidden'; shadow.style.visibility='hidden';
+          el.classList.remove('landed'); void el.offsetWidth; el.classList.add('landed');
+          setTimeout(function(){ try{ el.classList.remove('landed'); }catch(e){} }, 380);
+          renderAll();                                // the total, the Bust badge and (with the table show) the bust moment all arrive now
+          try{
+            var hb=document.getElementById('hands-row').children[G.hands.indexOf(h)], te=hb && hb.children[1] && hb.children[1].children[1];
+            if(te){ te.classList.remove('pop'); void te.offsetWidth; te.classList.add('pop'); setTimeout(function(){ try{ te.classList.remove('pop'); }catch(e){} }, 320); }
+          }catch(e){}
+          return last ? null : wait(260*p);
+        });
+      });
+  }
+
+  function end(){
+    clearTimeout(dog); D.removeEventListener('keydown', onKey, true);
+    anims.splice(0).forEach(function(a){ a.onfinish=a.oncancel=null; try{ a.cancel(); }catch(e){} });
+    if(ov.parentNode) ov.parentNode.removeChild(ov);
+    list.forEach(function(h){ var el=doubleCardEl(h); if(el){ el.style.visibility=''; if(h.dblHidden){ var c=h.cards[h.dblIdx]; settleDouble(h); turnFaceUp(el, c); } } });
+    hiddenDoubles().forEach(settleDouble);
+    renderAll();
+    fin();
+  }
+  dog=setTimeout(function(){ skip(); }, 9000*list.length+4000);
+  var chain=Promise.resolve();
+  list.forEach(function(h,k){ chain=chain.then(function(){ return oneHand(h,k,list.length); }); });
+  chain.then(end, function(e){ try{ if(window.console) console.warn('face-down double', e); }catch(_){} end(); });
+}
+
 function playDealer(){
   G.phase='dealer'; G.locked=true;
   renderAll();
@@ -3733,6 +4018,7 @@ function playDealer(){
       G.dealer.cards.push(draw());
       t0=handTotal(G.dealer.cards);
     }
+    hiddenDoubles().forEach(settleDouble);                   // turbo (and a resumed hand): the face-down cards simply turn over
     G.locked=false;
     renderAll();
     finishRound();
@@ -3752,6 +4038,12 @@ function dealerDrawStep(){
     G.dealer.cards.push(draw());
     renderAll(); sfxCard();
     setTimeout(dealerDrawStep, T(DEALER_HIT_DELAY));
+  } else if(hiddenDoubles().length){
+    // the dealer is done: now the cards that went down face-down are turned over, one hand at a time
+    G.locked=true;
+    setTimeout(function(){
+      revealDoubles(function(){ G.locked=false; setTimeout(finishRound, T(420)); });
+    }, T(520));
   } else {
     G.locked=false;
     setTimeout(finishRound, T(450));
@@ -3768,6 +4060,7 @@ function handNameFrom(hands, idx, roundSpots){
   return 'Hand '+(idx+1);
 }
 function finishRound(){
+  hiddenDoubles().forEach(settleDouble);                     // whatever way the round ended, nothing is left face-down
   clearHandState();
   G.phase='result';
   var dt=handTotal(G.dealer.cards);
@@ -4067,13 +4360,14 @@ function renderAll(){
     else if(h.status==='lose'){ badgeEl.textContent='Lose'; badgeEl.className='badge lose'; badgeEl.style.display='inline-block'; }
     else { badgeEl.style.display='none'; }
     var cardsRow=box.children[1].children[0];
-    syncCardsRow(cardsRow, h.cards, function(){ return false; });
+    syncCardsRow(cardsRow, h.cards, function(i){ return !!h.dblHidden && i===h.dblIdx; });
     var totalEl=box.children[1].children[1];
-    totalEl.textContent = h.cards.length===0 ? '' : String(t.total);
+    totalEl.textContent = h.cards.length===0 ? '' : (h.dblHidden ? '?' : String(t.total));
+    totalEl.classList.toggle('unknown', !!h.dblHidden);
     totalEl.classList.toggle('blackjack', h.status==='bj');
     totalEl.classList.toggle('bust', h.status==='bust');
     var subP=box.children[2];
-    subP.textContent = (t.soft?'soft':'')+' · bet '+h.bet;
+    subP.textContent = h.dblHidden ? 'card face down · bet '+h.bet : (t.soft?'soft':'')+' · bet '+h.bet;
     var tag=box.querySelector('.hand-tag');
     if(G.roundSpots===2 && G.hands.length>1){
       if(!tag){ tag=document.createElement('span'); tag.className='hand-tag'; box.appendChild(tag); }
@@ -5336,6 +5630,7 @@ var Show = (function(){
   function totalText(f){
     if(f.kind==='d'){ var dc = G.dealer.cards; if(!dc.length) return ''; return String(G.holeRevealed ? handTotal(dc).total : handTotal([dc[0]]).total); }
     var h = G.hands[f.hi]; if(!h) return null;
+    if(h.dblHidden) return '?';
     return h.cards.length ? String(handTotal(h.cards).total) : '';
   }
   function rollFor(f){
@@ -5343,6 +5638,7 @@ var Show = (function(){
     var tot = totalElFor(f); if(!tot || tot.style.visibility==='hidden') return;
     var cards = f.kind==='d' ? G.dealer.cards : (G.hands[f.hi] && G.hands[f.hi].cards);
     if(!cards || f.idx < 2) return;                                   // the opening cards just appear; it is a hit that counts up
+    if(f.kind==='h' && G.hands[f.hi] && G.hands[f.hi].dblHidden) return;   // a face-down double: nobody knows what it made
     if(f.kind==='d' && !G.holeRevealed) return;                       // the hole card is face down: his total stays on the card you can see
     var from = handTotal(cards.slice(0, f.idx)).total, to = handTotal(cards).total;
     if(!(from > 0) || from === to) return;
@@ -5604,7 +5900,7 @@ var Show = (function(){
       res.flights.forEach(function(f){
         f.id = ++S.flightSeq; f.state = 'queued';
         if(f.kind==='d' && f.idx===1 && !G.holeRevealed) f.back = true;
-        if(f.kind==='h' && G.hands[f.hi] && G.hands[f.hi].dblIdx === f.idx) f.dbl = true;
+        if(f.kind==='h' && G.hands[f.hi] && G.hands[f.hi].dblIdx === f.idx){ f.dbl = true; if(G.hands[f.hi].dblHidden) f.back = true; }
         S.flights.push(f);
         enqueue({name:'deal', max:2400, run:function(done){ dealRun(f, done); }});
       });
@@ -6965,6 +7261,26 @@ var Show = (function(){
   function hintCount(){ try{ return parseInt(localStorage.getItem(HINT_KEY), 10) || 0; }catch(e){ return S.hintMem || 0; } }
   function hintSet(n){ S.hintMem = n; try{ localStorage.setItem(HINT_KEY, String(n)); }catch(e){} }
   function hintDone(){ if(hintCount() < HINT_MAX) hintSet(HINT_MAX); }
+  /* On a roomy window the page ends inside the screen, so a hint pinned to the bottom edge would sit on the footer: lift it clear. */
+  function liftHint(h){
+    /* Keep the pill clear of the footer lines. It works from the CSS position and the box height (not the live rect,
+       which moves with the fade-in), and climbs again if clearing one line lands it on the next. */
+    try{
+      h.style.bottom = '';
+      var vh = window.innerHeight, base = parseFloat(window.getComputedStyle(h).bottom) || 0, hh = h.offsetHeight, bottom = base;
+      var feet = document.querySelectorAll('footer, .foot-note[style*="opacity"]');
+      for(var n = 0; n < 6; n++){
+        var top = vh - bottom - hh, bot = vh - bottom, up = 0;
+        Array.prototype.forEach.call(feet, function(f){
+          var q = f.getBoundingClientRect();
+          if(q.height > 0 && q.top < vh && q.bottom > 0 && bot > q.top && top < q.bottom) up = Math.max(up, bot - q.top + 8);
+        });
+        if(up <= 0) break;
+        bottom = Math.round(bottom + up);
+      }
+      if(bottom !== base) h.style.bottom = bottom + 'px';
+    }catch(e){}
+  }
   function syncHint(){
     var h = $('skip-hint'), res = tblOn() && G.phase === 'result' && typeof W.skipResult === 'function';
     if(!res){ S.hintShown = false; if(h && h.parentNode) h.parentNode.removeChild(h); return; }
@@ -6973,7 +7289,7 @@ var Show = (function(){
     h = document.createElement('div'); h.id = 'skip-hint'; h.setAttribute('aria-hidden', 'true');
     var touch = false; try{ touch = !!(W.matchMedia && W.matchMedia('(pointer:coarse)').matches); }catch(e){}
     h.textContent = touch ? 'Tap the table for the next hand' : 'Tap the table or press Space for the next hand';
-    document.body.appendChild(h);
+    document.body.appendChild(h); liftHint(h); var lift = window.setInterval(function(){ if(!h.parentNode){ window.clearInterval(lift); return; } liftHint(h); }, 400);
   }
   function wireKeys(){
     var mouse = function(){ S.kbNav = false; };
@@ -8540,6 +8856,11 @@ window.TRPractice = (function(){
   W.TRFit = { solve: function(){ solve(); }, value: function(){ return cur; }, solves: function(){ return calls; } };
 })();
 
+</script>
+<script id="tr-fresh">
+/* A page the browser brings back from its back/forward cache is the page as you left it, with the balance you left it with: if you played
+   another table in between, its next save would put the old balance back. Load it fresh instead, the way any other visit does. */
+window.addEventListener('pageshow', function(e){ if(e && e.persisted){ window.TR_STALE = true; try{ window.location.reload(); }catch(err){} } });
 </script>
 </body>
 </html>

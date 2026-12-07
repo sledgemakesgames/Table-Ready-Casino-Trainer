@@ -52,6 +52,13 @@
 <meta property="og:title" content="Table Ready — Craps Trainer">
 <meta property="og:description" content="Play real craps with smooth 3D dice, see the house edge on every bet, and learn which bets are worth making — free practice chips, no real money, ever.">
 <meta property="og:url" content="https://tableready.xyz/craps/">
+<meta property="og:image" content="https://tableready.xyz/og/craps.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Table Ready craps table with 3D dice and the house edge shown on every bet">
+<meta name="twitter:image" content="https://tableready.xyz/og/craps.jpg">
+<meta name="twitter:image:alt" content="The Table Ready craps table with 3D dice and the house edge shown on every bet">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Table Ready — Craps Trainer">
 <meta name="twitter:description" content="Play real craps with smooth 3D dice, see the house edge on every bet, and learn which bets are worth making — free practice chips, no real money, ever.">
@@ -1356,6 +1363,26 @@ body{--gut:16px;}
   html .wrap > .back-link .back-dot{width:26px;height:26px;}
 }
 </style>
+<style id="tr-touch">
+footer a,.foot-note a{white-space:nowrap;}
+/* Touch screens: small links and buttons get a bigger place to land a finger, without moving anything on the page. */
+@media (pointer:coarse){
+  :where(header,.topbar,footer,.foot-note) a:not(.back-link){position:relative;}
+  :where(header,.topbar,footer,.foot-note) a:not(.back-link)::after{content:"";position:absolute;inset:-6px -5px;}
+  .back-link{min-height:32px;}
+  #btn-practice{min-height:32px;}
+  #coach-why{min-height:32px;}
+  .pb-switch button{min-height:30px;}
+}
+</style>
+<script id="tr-analytics">
+/* Page-view counts through Vercel Web Analytics: no cookies, no personal data, nothing about your hands. It runs only on tableready.xyz (never on a local copy or a preview link) and not when the browser sends Do Not Track. */
+(function(){try{
+  if(!/(^|\.)tableready\.xyz$/.test(location.hostname) || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+  window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };
+  var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -1558,7 +1585,7 @@ body{--gut:16px;}
   <div class="panel">
     <h2 class="section">What your bets cost</h2>
     <div id="ledger-wrap"></div>
-    <p class="foot-note">House edge is the average share of each bet the casino keeps. In a short session your real result can land far from it.</p>
+    <p class="foot-note">House edge is the average share of each bet the casino keeps. In a short session your real result can land far from it. Rules and house edges follow standard Las Vegas craps.</p>
   </div>
   <div class="panel">
     <h2 class="section">Every roll so far</h2>
@@ -1595,7 +1622,7 @@ body{--gut:16px;}
 </div>
 
 <footer>
-  <p class="foot-note" style="opacity:0.6;">For education only — a free practice table, not real-money gambling. Rules and house edges follow standard Las Vegas craps.</p>
+  <p class="foot-note" style="opacity:0.6;">For education only — a free practice table, not real-money gambling. Please do not gamble what you cannot afford to lose. Problem gambling help: call or text <a href="tel:+18006973738" style="color:inherit;text-underline-offset:3px;">1-800-MY-RESET</a>.</p>
   <p class="foot-note" style="opacity:0.6;">© 2026 SledgeMakesGames. All rights reserved. &nbsp;·&nbsp; <a href="/support/" style="color:inherit;text-underline-offset:3px;">Support the site</a></p>
 </footer>
 
@@ -2156,7 +2183,7 @@ function loadShared(){
   try{
     var raw=localStorage.getItem(BANKROLL_KEY); if(!raw) return null;
     var p=JSON.parse(raw);
-    return (typeof p.balance==='number' && isFinite(p.balance)) ? p.balance : null;
+    return (typeof p.balance==='number' && isFinite(p.balance) && p.balance>=0) ? Math.min(p.balance, 999999999) : null;
   }catch(e){ return null; }
 }
 function saveTable(){
@@ -3880,7 +3907,17 @@ function pressFrom(res){
   });
   return p;
 }
-function startRoll(){ if(G.phase==='betting') rollDice(randDie(), randDie()); }
+/* A short window can leave the dice behind the chips until the page is scrolled: bring them into view when a roll starts. */
+function revealDice(){
+  try{
+    if(!pinned()) return;
+    var tb=$('top-block'), tr=$('tray'); if(!tb || !tr) return;
+    var r=tb.getBoundingClientRect(), t=tr.getBoundingClientRect();
+    if(r.bottom<=t.top-4 || r.top<=1) return;
+    window.scrollBy(0, r.top);
+  }catch(e){}
+}
+function startRoll(){ if(G.phase==='betting'){ revealDice(); rollDice(randDie(), randDie()); } }
 function rollDice(d1,d2){
   if(G.phase!=='betting') return;
   ensureAudio();
@@ -4249,7 +4286,7 @@ function wire(){
   $('btn-reset-bankroll-settings').addEventListener('click', resetBankroll);
   $('btn-reset-session').addEventListener('click', resetSession);
   window.addEventListener('resize', function(){ renderPuck(); showLastDice(); });
-  window.addEventListener('pagehide', function(){ persistAll(); });
+  window.addEventListener('pagehide', function(){ if(window.TR_STALE) return; persistAll(); });   /* a page restored from the cache is out of date: it must not save itself over what another table wrote */
 }
 function setEdge(v){ G.settings.showEdge=!!v; saveSession(); renderToggles(); say('House edge '+(v?'shown':'hidden')+'.'); }
 /* ---- Bets on / off for the come-out roll. Normally Place, Buy and hardway bets and the odds on Come bets are OFF on a come-out roll (no action).
@@ -5197,6 +5234,11 @@ window.TRPractice = (function(){
   W.TRFit = { solve: function(){ solve(); }, value: function(){ return cur; }, solves: function(){ return calls; } };
 })();
 
+</script>
+<script id="tr-fresh">
+/* A page the browser brings back from its back/forward cache is the page as you left it, with the balance you left it with: if you played
+   another table in between, its next save would put the old balance back. Load it fresh instead, the way any other visit does. */
+window.addEventListener('pageshow', function(e){ if(e && e.persisted){ window.TR_STALE = true; try{ window.location.reload(); }catch(err){} } });
 </script>
 </body>
 </html>
